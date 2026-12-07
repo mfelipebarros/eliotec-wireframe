@@ -157,7 +157,9 @@ details.dd a:hover{background:#f2f2f2}
 <select name="tipo"><option>Conserto / elevador parado</option><option>Manutenção preventiva</option><option>Modernização</option><option>Elevador de carga / monta-carga</option><option>Equipamento novo</option></select>
 </label>
 <label style="grid-column: 1 / -1">Mensagem<textarea name="mensagem" rows="5"></textarea></label>
+<input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <button type="submit" class="btn btn-p" style="grid-column: 1 / -1">Enviar</button>
+<p id="form-status" role="status" aria-live="polite" style="grid-column: 1 / -1; margin: 0"></p>
 </form>
 </div>
 </div>
@@ -209,6 +211,25 @@ if(document.querySelector('.hero'))t.classList.add('on-dark');
 var el=t.querySelector('.hd-in');
 if('IntersectionObserver' in window){new IntersectionObserver(function(e){f.classList.toggle('show',!e[0].isIntersecting)}).observe(el)}
 else{window.addEventListener('scroll',function(){f.classList.toggle('show',window.scrollY>120)},{passive:true})}})();
+</script>
+<script>
+(function(){
+  var f=document.getElementById('form-contato'); if(!f) return;
+  var ENDPOINT='https://eliotec-contato.cold-meadow-9a2e.workers.dev', st=document.getElementById('form-status'), b=f.querySelector('button[type=submit]');
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var d={}; new FormData(f).forEach(function(v,k){d[k]=v});
+    b.disabled=true; st.textContent='Enviando...';
+    fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(j.ok){ f.reset(); st.textContent='Mensagem enviada! Retornamos em breve. Se for urgente, chame no WhatsApp.'; }
+        else { st.textContent=(j.erro||'Não foi possível enviar.')+' Chame no WhatsApp: (11) 95931-3360.'; }
+      })
+      .catch(function(){ st.textContent='Não foi possível enviar. Chame no WhatsApp: (11) 95931-3360.'; })
+      .then(function(){ b.disabled=false; });
+  });
+})();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js" defer></script>
 <script>
